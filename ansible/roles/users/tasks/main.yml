@@ -1,0 +1,28 @@
+---
+- name: Create User
+  ansible.builtin.user:
+    name: "{{ item.key }}"
+    comment: "{{ item.value.comment }}"
+    groups: "{{ item.value.groups }}"
+    shell: /bin/bash
+    home: "/home/{{ item.key }}"
+    state: present
+  loop: "{{ new_users | dict2items }}"
+
+- name: Deploy sudoers files
+  ansible.builtin.template:
+    src: "{{ item.value.priv }}_sudoers.j2"
+    dest: "/etc/sudoers.d/{{ item.key }}"
+    owner: root
+    group: root
+    mode: 0400
+    validate: "visudo -c -f %s"
+  loop: "{{ new_users | dict2items }}"
+  when: item.value.add_sudoers | default(true) | bool
+
+- name: Remove ec2-user
+  ansible.builtin.user:
+    name: ec2-user
+    state: absent
+    remove: true
+  when: remove_ec2_user | default(true) | bool

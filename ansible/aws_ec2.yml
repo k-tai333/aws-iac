@@ -1,0 +1,37 @@
+# 使用するインベントリプラグイン（EC2 を動的取得）
+plugin: amazon.aws.aws_ec2
+
+# 対象リージョンと AWS プロファイル
+regions:
+  - ap-northeast-1
+boto_profile: default
+
+# reserved name 'tags' の WARNING 回避（ホスト変数に ec2_ プレフィックスを付与）
+hostvars_prefix: "ec2_"
+
+# 取得対象の絞り込み（起動中かつ web=true タグのインスタンスのみ）
+filters:
+  instance-state-name: running
+  tag:web: "true"
+
+# ホスト名は instance ID にする（SSM が instance ID のみ受け付けるため）
+hostnames:
+  - instance-id
+
+# 取得した各ホストに SSM 接続用変数を付与（compose はプレフィックス付き変数 ec2_* を参照）
+compose:
+  ansible_host: "{{ ec2_instance_id }}"
+  ansible_user: menta
+  ansible_aws_ssm_instance_id: "{{ ec2_instance_id }}"
+  ansible_connection: "'amazon.aws.aws_ssm'"
+  ansible_aws_ssm_region: "'ap-northeast-1'"
+  ansible_aws_ssm_bucket_name: "{{ ssm_bucket_name | default('example-ansible-ssm') }}"
+  ansible_aws_ssm_profile: "'default'"
+  ansible_python_interpreter: "'/usr/bin/python3'"
+  ansible_remote_tmp: "'/tmp'"
+
+# タグでグループ化（ec2_tags.web の値 "true" → グループ名 tagtrue）
+keyed_groups:
+  - key: ec2_tags.web
+    prefix: tag
+    separator: ""

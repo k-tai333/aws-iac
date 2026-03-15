@@ -1,0 +1,7 @@
+# アクセスログから除外する User-Agent（ALB ヘルスチェック等）。他 server からも include 可能
+map $http_user_agent $loggable {
+  default 1;
+{% for ua in nginx_log_exclude_user_agents %}
+  "{{ ua }}" 0;
+{% endfor %}
+}

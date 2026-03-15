@@ -1,0 +1,26 @@
+# SSM 転送用 S3 バケット
+ssm_bucket_name: "example-ansible-ssm"
+
+# 接続ユーザ
+ansible_ssm_user: "menta"
+
+# 専用ユーザ定義（users ロールで作成）
+new_users:
+  menta:
+    comment: "Add User menta"
+    groups: menta
+    add_sudoers: true
+    priv: menta
+
+# true にすると ec2-user を削除（menta で通ることを確認してから推奨）
+remove_ec2_user: true
+
+# PHP-FPM（Amazon Linux 2023）
+php_fpm_listen: "/run/php-fpm/www.sock"
+
+# Nginx
+wp_root: "/var/www/wordpress"
+wp_domain: "wp.example.com"
+# アクセスログから除外する User-Agent（map_loggable.conf.j2 で参照）
+nginx_log_exclude_user_agents:
+  - "~*ELB-HealthChecker"

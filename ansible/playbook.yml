@@ -1,0 +1,21 @@
+# 動的インベントリ aws_ec2.yml → web=true の EC2 が対象
+- name: Setup users
+  hosts: tagtrue
+  become: true
+  gather_facts: false
+  vars:
+    ansible_user: "{{ ansible_ssm_user }}"
+  serial: 1
+  roles:
+    - users
+
+- name: Configure web servers
+  hosts: tagtrue
+  become: true
+  gather_facts: false
+  vars:
+    ansible_user: "{{ ansible_ssm_user }}"
+  serial: 1
+  roles:
+    - nginx
+    - php_fpm
